@@ -182,23 +182,63 @@
 
   <!-- ============ STRECKE ============ -->
   <section class="section section--white" id="strecke">
-    <div class="wrap course">
-      <figure class="course__map reveal">
-        <img src="assets/img/backyard-ultra-bad-vilbel-strecke.webp" width="922" height="1400" loading="lazy" alt="Streckenskizze: Rundkurs über 6,7 km mit Start und Ziel in Bad Vilbel">
-        <figcaption class="course__tag hand">6,7 km</figcaption>
-      </figure>
-      <div class="course__text reveal">
-        <p class="kicker">Die Strecke</p>
-        <h2 class="h2">Eine Runde mit viel Aussicht</h2>
-        <p class="lead">Der Rundkurs über 6,7 km führt vom Jugendzentrum hinaus übers Feld rund um Bad Vilbel-Heilsberg, teils auf der Wanderroute Skyline Tour. Start und Ziel liegen am selben Punkt, sodass du nach jeder Runde wieder dort ankommst, wo deine Sachen stehen.</p>
+    <div class="wrap">
+      <div class="course-head reveal">
+        <div class="course-head__text">
+          <p class="kicker">Die Strecke</p>
+          <h2 class="h2">Eine Runde mit viel Aussicht</h2>
+          <p class="lead">Der Rundkurs über 6,7 km führt vom Jugendzentrum hinaus übers Feld rund um Bad Vilbel-Heilsberg, teils auf der Wanderroute Skyline Tour. Start und Ziel liegen am selben Punkt, sodass du nach jeder Runde wieder dort ankommst, wo deine Sachen stehen.</p>
+        </div>
         <dl class="facts">
           <div><dt>Länge</dt><dd>6,7 km pro Runde</dd></div>
           <div><dt>Start &amp; Ziel</dt><dd>Danziger Str. 111, Bad Vilbel</dd></div>
           <div><dt>Untergrund</dt><dd>Straße, Feldwege und etwas Schotter. Nicht alles ist asphaltiert.</dd></div>
-          <div><dt>Höhenmeter</dt><dd>rund 70 m pro Runde <mark class="todo">[NOCH MIT STRAVA NACHRECHNEN]</mark></dd></div>
+          <div><dt>Höhenmeter</dt><dd>ca. 35 m pro Runde</dd></div>
         </dl>
-        <p>Wie du zum Start kommst, steht unter <a href="#anreise">Anreise</a>.</p>
       </div>
+
+      <div class="course" id="strecke-modul">
+        <figure class="course__map reveal">
+          <svg class="route" id="route-svg" viewBox="0 0 420 706" role="img" aria-labelledby="route-titel">
+            <title id="route-titel">Karte der 6,7 km langen Runde: Vom Start am Jugendzentrum geht es zuerst nach Südwesten übers Feld, im Zickzack nach Süden und über die Ostseite zurück zum Start.</title>
+            <path class="route__base" id="route-base" d="M219.8 34.2 L216.0 34.0 L212.2 35.3 L200.8 41.4 L164.0 66.6 L104.3 104.9 L85.3 115.6 L63.7 123.4 L58.5 127.9 L56.1 135.5 L56.1 146.9 L57.7 154.5 L62.8 168.5 L67.5 174.8 L77.7 185.0 L87.8 192.8 L98.0 200.2 L101.2 205.3 L101.6 207.8 L100.7 211.6 L97.3 218.0 L91.6 222.5 L39.6 248.6 L36.5 251.3 L34.5 254.8 L34.0 261.1 L34.7 263.7 L59.0 316.9 L63.4 324.6 L67.2 334.7 L75.5 349.6 L79.0 351.9 L85.3 352.5 L111.9 340.9 L119.6 339.4 L123.4 340.3 L126.8 342.7 L141.1 357.5 L149.3 366.4 L154.2 376.6 L178.1 436.2 L179.0 443.8 L177.4 447.6 L172.8 451.6 L142.4 466.8 L79.0 480.1 L73.2 483.3 L71.3 488.2 L73.3 499.6 L92.4 560.5 L96.9 570.7 L103.1 592.3 L109.8 602.4 L120.8 629.1 L126.8 648.1 L129.7 662.1 L132.4 667.1 L137.3 670.8 L147.5 672.2 L162.7 669.7 L185.5 669.7 L205.8 667.1 L268.0 667.1 L280.7 664.6 L312.4 664.6 L323.8 664.2 L327.5 662.6 L330.5 659.5 L348.1 634.1 L365.5 605.0 L384.0 579.6 L386.0 573.2 L380.6 547.9 L368.8 507.3 L367.7 495.8 L364.6 485.7 L363.9 466.7 L359.2 450.2 L351.7 434.9 L344.3 413.4 L340.0 404.5 L314.4 342.3 L305.2 323.3 L293.4 309.3 L262.9 278.9 L258.9 273.8 L258.0 268.7 L258.9 266.2 L264.2 260.8 L289.6 242.6 L303.5 234.1 L317.5 224.1 L361.9 198.2 L370.0 192.2 L372.0 186.3 L369.5 178.6 L359.4 164.7 L350.5 156.5 L342.9 151.6 L293.4 131.7 L288.5 128.8 L285.0 124.1 L280.7 113.9 L275.8 96.2 L270.2 86.0 L264.2 80.0 L252.8 73.0 L235.2 58.1 L228.9 49.2 L224.3 39.1 L220.9 34.7 Z"/>
+            <path class="route__hl" id="route-hl" d="M219.8 34.2 L216.0 34.0 L212.2 35.3 L200.8 41.4 L164.0 66.6 L104.3 104.9 L85.3 115.6 L63.7 123.4 L58.5 127.9 L56.1 135.5 L56.1 146.9 L57.7 154.5 L62.8 168.5 L67.5 174.8 L77.7 185.0 L87.8 192.8 L98.0 200.2 L101.2 205.3 L101.6 207.8 L100.7 211.6 L97.3 218.0 L91.6 222.5 L39.6 248.6 L36.5 251.3 L34.5 254.8 L34.0 261.1 L34.7 263.7 L59.0 316.9 L63.4 324.6 L67.2 334.7 L75.5 349.6 L79.0 351.9 L85.3 352.5 L111.9 340.9 L119.6 339.4 L123.4 340.3 L126.8 342.7 L141.1 357.5 L149.3 366.4 L154.2 376.6 L178.1 436.2 L179.0 443.8 L177.4 447.6 L172.8 451.6 L142.4 466.8 L79.0 480.1 L73.2 483.3 L71.3 488.2 L73.3 499.6 L92.4 560.5 L96.9 570.7 L103.1 592.3 L109.8 602.4 L120.8 629.1 L126.8 648.1 L129.7 662.1 L132.4 667.1 L137.3 670.8 L147.5 672.2 L162.7 669.7 L185.5 669.7 L205.8 667.1 L268.0 667.1 L280.7 664.6 L312.4 664.6 L323.8 664.2 L327.5 662.6 L330.5 659.5 L348.1 634.1 L365.5 605.0 L384.0 579.6 L386.0 573.2 L380.6 547.9 L368.8 507.3 L367.7 495.8 L364.6 485.7 L363.9 466.7 L359.2 450.2 L351.7 434.9 L344.3 413.4 L340.0 404.5 L314.4 342.3 L305.2 323.3 L293.4 309.3 L262.9 278.9 L258.9 273.8 L258.0 268.7 L258.9 266.2 L264.2 260.8 L289.6 242.6 L303.5 234.1 L317.5 224.1 L361.9 198.2 L370.0 192.2 L372.0 186.3 L369.5 178.6 L359.4 164.7 L350.5 156.5 L342.9 151.6 L293.4 131.7 L288.5 128.8 L285.0 124.1 L280.7 113.9 L275.8 96.2 L270.2 86.0 L264.2 80.0 L252.8 73.0 L235.2 58.1 L228.9 49.2 L224.3 39.1 L220.9 34.7 Z"/>
+            <g class="route__arrows" id="route-arrows" aria-hidden="true"></g>
+            <g class="route__marks" id="route-marks" aria-hidden="true"></g>
+            <path class="route__hit" id="route-hit" d="M219.8 34.2 L216.0 34.0 L212.2 35.3 L200.8 41.4 L164.0 66.6 L104.3 104.9 L85.3 115.6 L63.7 123.4 L58.5 127.9 L56.1 135.5 L56.1 146.9 L57.7 154.5 L62.8 168.5 L67.5 174.8 L77.7 185.0 L87.8 192.8 L98.0 200.2 L101.2 205.3 L101.6 207.8 L100.7 211.6 L97.3 218.0 L91.6 222.5 L39.6 248.6 L36.5 251.3 L34.5 254.8 L34.0 261.1 L34.7 263.7 L59.0 316.9 L63.4 324.6 L67.2 334.7 L75.5 349.6 L79.0 351.9 L85.3 352.5 L111.9 340.9 L119.6 339.4 L123.4 340.3 L126.8 342.7 L141.1 357.5 L149.3 366.4 L154.2 376.6 L178.1 436.2 L179.0 443.8 L177.4 447.6 L172.8 451.6 L142.4 466.8 L79.0 480.1 L73.2 483.3 L71.3 488.2 L73.3 499.6 L92.4 560.5 L96.9 570.7 L103.1 592.3 L109.8 602.4 L120.8 629.1 L126.8 648.1 L129.7 662.1 L132.4 667.1 L137.3 670.8 L147.5 672.2 L162.7 669.7 L185.5 669.7 L205.8 667.1 L268.0 667.1 L280.7 664.6 L312.4 664.6 L323.8 664.2 L327.5 662.6 L330.5 659.5 L348.1 634.1 L365.5 605.0 L384.0 579.6 L386.0 573.2 L380.6 547.9 L368.8 507.3 L367.7 495.8 L364.6 485.7 L363.9 466.7 L359.2 450.2 L351.7 434.9 L344.3 413.4 L340.0 404.5 L314.4 342.3 L305.2 323.3 L293.4 309.3 L262.9 278.9 L258.9 273.8 L258.0 268.7 L258.9 266.2 L264.2 260.8 L289.6 242.6 L303.5 234.1 L317.5 224.1 L361.9 198.2 L370.0 192.2 L372.0 186.3 L369.5 178.6 L359.4 164.7 L350.5 156.5 L342.9 151.6 L293.4 131.7 L288.5 128.8 L285.0 124.1 L280.7 113.9 L275.8 96.2 L270.2 86.0 L264.2 80.0 L252.8 73.0 L235.2 58.1 L228.9 49.2 L224.3 39.1 L220.9 34.7 Z"/>
+            <g class="route__start" aria-hidden="true">
+              <circle class="route__start-ring" cx="219.8" cy="34.2" r="15"/>
+              <circle class="route__start-dot" cx="219.8" cy="34.2" r="7"/>
+              <text class="route__label" x="244" y="31">Start &amp; Ziel</text>
+            </g>
+            <circle class="route__dot" id="strecke-punkt" cx="219.8" cy="34.2" r="9" aria-hidden="true"/>
+          </svg>
+          <figcaption class="course__tag hand">6,7 km</figcaption>
+        </figure>
+
+        <div class="elev reveal" id="hoehenprofil">
+          <div class="elev__head">
+            <h3>Höhenprofil einer Runde</h3>
+            <p class="elev__sum"><span><b aria-hidden="true">↑</b> ca. 35 m bergauf</span><span><b aria-hidden="true">↓</b> ca. 35 m bergab</span></p>
+          </div>
+          <p class="elev__hint">Fahr über das Profil oder tipp auf einen Kilometer: Der Abschnitt leuchtet auf der Karte auf.</p>
+          <div class="elev__chart" id="elev-chart"></div>
+          <div class="splits">
+            <div class="splits__head" aria-hidden="true"><span>km</span><span></span><span>Anstieg</span></div>
+            <ol class="splits__list" id="splits">
+            <li><button class="split" type="button" data-hm="5" aria-pressed="false" aria-label="Kilometer 1: 5 Meter bergauf"><span class="split__km">1</span><span class="split__bar" aria-hidden="true"><i style="--v:0.25" class="is-up"></i></span><span class="split__hm">+5 m</span></button></li>
+            <li><button class="split" type="button" data-hm="-10" aria-pressed="false" aria-label="Kilometer 2: 10 Meter bergab"><span class="split__km">2</span><span class="split__bar" aria-hidden="true"><i style="--v:0.50" class="is-down"></i></span><span class="split__hm">−10 m</span></button></li>
+            <li><button class="split" type="button" data-hm="20" aria-pressed="false" aria-label="Kilometer 3: 20 Meter bergauf"><span class="split__km">3</span><span class="split__bar" aria-hidden="true"><i style="--v:1.00" class="is-up"></i></span><span class="split__hm">+20 m</span></button></li>
+            <li><button class="split" type="button" data-hm="9" aria-pressed="false" aria-label="Kilometer 4: 9 Meter bergauf"><span class="split__km">4</span><span class="split__bar" aria-hidden="true"><i style="--v:0.45" class="is-up"></i></span><span class="split__hm">+9 m</span></button></li>
+            <li><button class="split" type="button" data-hm="-15" aria-pressed="false" aria-label="Kilometer 5: 15 Meter bergab"><span class="split__km">5</span><span class="split__bar" aria-hidden="true"><i style="--v:0.75" class="is-down"></i></span><span class="split__hm">−15 m</span></button></li>
+            <li><button class="split" type="button" data-hm="-7" aria-pressed="false" aria-label="Kilometer 6: 7 Meter bergab"><span class="split__km">6</span><span class="split__bar" aria-hidden="true"><i style="--v:0.35" class="is-down"></i></span><span class="split__hm">−7 m</span></button></li>
+            <li><button class="split" type="button" data-hm="-2" aria-pressed="false" aria-label="Kilometer 6 bis 6,7: 2 Meter bergab"><span class="split__km">6,7</span><span class="split__bar" aria-hidden="true"><i style="--v:0.10" class="is-down"></i></span><span class="split__hm">−2 m</span></button></li>
+            </ol>
+          </div>
+          <p class="elev__note">Werte je Kilometer aus einer Strava-Aufzeichnung der Strecke, gerundet. Der Verlauf dazwischen ist vereinfacht.</p>
+        </div>
+      </div>
+      <p class="course__more reveal">Wie du zum Start kommst, steht unter <a href="#anreise">Anreise</a>.</p>
     </div>
   </section>
 

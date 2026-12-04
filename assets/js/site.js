@@ -174,6 +174,308 @@ const euro = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency
   items.forEach((el) => io.observe(el));
 })();
 
+/* ---------- Strecke: Karte und Höhenprofil ---------- */
+(function strecke() {
+  const svg = $('#route-svg');
+  const chart = $('#elev-chart');
+  const base = $('#route-base');
+  if (!svg || !chart || !base || typeof base.getTotalLength !== 'function') return;
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  const hl = $('#route-hl');
+  const hit = $('#route-hit');
+  const dot = $('#strecke-punkt');
+  const L = base.getTotalLength();
+
+  // Kilometergrenzen als Anteil der Runde (aus der Strava-Aufzeichnung) und als Distanz in km
+  const ANTEIL = [0, 0.1347, 0.28, 0.4282, 0.5788, 0.7306, 0.8768, 1];
+  const KM = [0, 1, 2, 3, 4, 5, 6, 6.7];
+  const RUNDE = KM[KM.length - 1];
+  const buttons = [...document.querySelectorAll('#splits .split')];
+  const HM = buttons.map((b) => Number(b.dataset.hm));
+  const HOEHE = HM.reduce((acc, v) => { acc.push(acc[acc.length - 1] + v); return acc; }, [0]);
+
+  const lin = (xs, ys, v) => {
+    v = clamp(v, xs[0], xs[xs.length - 1]);
+    let i = 0;
+    while (i < xs.length - 2 && v > xs[i + 1]) i++;
+    const t = (v - xs[i]) / (xs[i + 1] - xs[i] || 1);
+    return ys[i] + t * (ys[i + 1] - ys[i]);
+  };
+  const anteilZuKm = (f) => lin(ANTEIL, KM, f);
+  const kmZuAnteil = (k) => lin(KM, ANTEIL, k);
+  const abschnitt = (k) => { for (let i = 0; i < KM.length - 2; i++) if (k < KM[i + 1]) return i; return KM.length - 2; };
+
+  // Monotone kubische Interpolation (Fritsch-Carlson): weiche Kurve ohne Überschwinger
+  const hoeheBei = ((xs, ys) => {
+    const n = xs.length;
+    const d = [], m = new Array(n).fill(0);
+    for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+      if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+    }
+    return (x) => {
+      x = clamp(x, xs[0], xs[n - 1]);
+      let i = 0;
+      while (i < n - 2 && x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    };
+  })(KM, HOEHE);
+
+  const fmtKm = (k) => k.toFixed(1).replace('.', ',');
+  const fmtM = (m) => { const r = Math.round(m); return (r > 0 ? '+' : r < 0 ? '−' : '±') + Math.abs(r) + ' m'; };
+
+  /* --- Karte: Kilometermarken und Richtungspfeile --- */
+  const marksG = $('#route-marks');
+  const arrowsG = $('#route-arrows');
+  const punkt = (f) => base.getPointAtLength(clamp(f, 0, 1) * L);
+  const marks = [];
+  for (let i = 1; i < KM.length - 1; i++) {
+    const p = punkt(ANTEIL[i]);
+    const g = el('g', { class: 'route__mark', transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})` }, marksG);
+    const innen = el('g', { class: 'route__mark-in' }, g);
+    innen.style.setProperty('--d', (0.15 + ANTEIL[i] * 1.9).toFixed(2));
+    el('circle', { r: 11 }, innen);
+    el('text', { y: 0.5 }, innen).textContent = String(KM[i]);
+    marks[i] = g;
+  }
+  [0.065, 0.355, 0.655, 0.94].forEach((f) => {
+    const p1 = punkt(f - 0.008), p2 = punkt(f + 0.008), p = punkt(f);
+    const w = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+    const g = el('g', { transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${w.toFixed(1)})` }, arrowsG);
+    el('circle', { r: 8.5 }, g);
+    el('path', { d: 'M-2.6 -4 L2.2 0 L-2.6 4' }, g);
+  });
+
+  /* --- Höhenprofil zeichnen --- */
+  const VW = 640, VH = 220, PL = 46, PR = 16, PT = 34, PB = 30;
+  const minH = Math.min(...HOEHE), maxH = Math.max(...HOEHE);
+  const yMin = Math.floor((minH - 4) / 10) * 10, yMax = Math.ceil((maxH + 4) / 10) * 10;
+  const X = (k) => PL + (k / RUNDE) * (VW - PL - PR);
+  const Xinv = (vx) => ((vx - PL) / (VW - PL - PR)) * RUNDE;
+  const Y = (h) => PT + ((yMax - h) / (yMax - yMin)) * (VH - PT - PB);
+
+  const cs = el('svg', { viewBox: `0 0 ${VW} ${VH}`, 'aria-hidden': 'true' });
+  const defs = el('defs', {}, cs);
+  const grad = el('linearGradient', { id: 'elev-grad', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el('stop', { offset: '0', 'stop-color': '#151515', 'stop-opacity': '0.14' }, grad);
+  el('stop', { offset: '1', 'stop-color': '#151515', 'stop-opacity': '0.02' }, grad);
+  const clipRect = el('rect', { x: 0, y: 0, width: 0, height: VH }, el('clipPath', { id: 'elev-clip' }, defs));
+
+  const grid = el('g', { class: 'elev__grid' }, cs);
+  const axis = el('g', { class: 'elev__axis' }, cs);
+  for (let h = yMin; h <= yMax; h += 10) {
+    el('line', { x1: PL, x2: VW - PR, y1: Y(h), y2: Y(h), class: h === 0 ? 'is-zero' : '' }, grid);
+    const t = el('text', { x: PL - 8, y: Y(h) + 4, 'text-anchor': 'end' }, axis);
+    t.textContent = h === 0 ? 'Start' : (h > 0 ? '+' : '−') + Math.abs(h);
+  }
+  KM.forEach((k, i) => {
+    if (i > 0 && i < KM.length - 1) el('line', { x1: X(k), x2: X(k), y1: PT - 6, y2: VH - PB, class: 'elev__kmline' }, cs);
+    const t = el('text', { x: X(k), y: VH - 10, 'text-anchor': i === 0 ? 'start' : i === KM.length - 1 ? 'end' : 'middle' }, axis);
+    t.textContent = i === KM.length - 1 ? '6,7 km' : String(k);
+  });
+
+  const N = 180;
+  const pts = [];
+  for (let i = 0; i <= N; i++) { const k = (i / N) * RUNDE; pts.push(`${X(k).toFixed(1)} ${Y(hoeheBei(k)).toFixed(1)}`); }
+  const lineD = 'M' + pts.join(' L');
+  const areaD = `${lineD} L${X(RUNDE)} ${VH - PB} L${X(0)} ${VH - PB} Z`;
+  el('path', { d: areaD, class: 'elev__area' }, cs);
+  el('path', { d: lineD, class: 'elev__line' }, cs);
+  const hlG = el('g', { 'clip-path': 'url(#elev-clip)' }, cs);
+  el('path', { d: areaD, class: 'elev__area--hl' }, hlG);
+  el('path', { d: lineD, class: 'elev__line--hl' }, hlG);
+  const cursor = el('line', { class: 'elev__cursor', y1: PT - 10, y2: VH - PB }, cs);
+  const cpt = el('circle', { class: 'elev__pt', r: 6.5 }, cs);
+  chart.appendChild(cs);
+  const tip = document.createElement('div');
+  tip.className = 'elev__tip';
+  chart.appendChild(tip);
+
+  chart.tabIndex = 0;
+  chart.setAttribute('role', 'slider');
+  chart.setAttribute('aria-label', 'Höhenprofil: Position auf der Runde');
+  chart.setAttribute('aria-valuemin', '0');
+  chart.setAttribute('aria-valuemax', String(RUNDE));
+  chart.setAttribute('aria-valuenow', '0');
+
+  /* --- Zustand mit weichem Nachziehen --- */
+  const cur = { a: 0, b: 0, o: 0, f: 0 };
+  const ziel = { a: 0, b: 0, o: 0, f: 0 };
+  const TAU = { a: 95, b: 95, o: 120, f: 45 };
+  let raf = 0, last = 0, aktiv = -1, fest = -1, scrub = false, kmPos = 0, hover = -1;
+
+  const render = () => {
+    const len = Math.max(0, cur.b - cur.a) * L;
+    hl.style.strokeDasharray = `${len.toFixed(2)} ${(L + 20).toFixed(1)}`;
+    hl.style.strokeDashoffset = (-cur.a * L).toFixed(2);
+    hl.style.opacity = cur.o.toFixed(3);
+    const xa = X(anteilZuKm(cur.a)), xb = X(anteilZuKm(cur.b));
+    clipRect.setAttribute('x', xa.toFixed(1));
+    clipRect.setAttribute('width', Math.max(0, xb - xa).toFixed(1));
+    hlG.style.opacity = cur.o.toFixed(3);
+
+    const p = punkt(cur.f);
+    dot.setAttribute('cx', p.x.toFixed(1));
+    dot.setAttribute('cy', p.y.toFixed(1));
+    const k = anteilZuKm(cur.f), h = hoeheBei(k), cx = X(k), cy = Y(h);
+    cursor.setAttribute('x1', cx.toFixed(1)); cursor.setAttribute('x2', cx.toFixed(1));
+    cpt.setAttribute('cx', cx.toFixed(1)); cpt.setAttribute('cy', cy.toFixed(1));
+    tip.style.left = (cx / VW * 100).toFixed(2) + '%';
+    tip.style.top = (cy / VH * 100).toFixed(2) + '%';
+    const versatz = clamp(((cx - PL) / (VW - PL - PR)) * 100, 12, 88);
+    tip.style.transform = `translate(-${versatz.toFixed(0)}%, -125%)`;
+  };
+
+  const schritt = (t) => {
+    const dt = last ? Math.min(48, t - last) : 16;
+    last = t;
+    let bewegt = false;
+    Object.keys(ziel).forEach((key) => {
+      const diff = ziel[key] - cur[key];
+      if (Math.abs(diff) > 0.0003) { cur[key] += diff * (1 - Math.exp(-dt / TAU[key])); bewegt = true; }
+      else cur[key] = ziel[key];
+    });
+    render();
+    if (bewegt) raf = requestAnimationFrame(schritt);
+    else { raf = 0; last = 0; }
+  };
+  const anstossen = () => {
+    if (reducedMotion) { Object.assign(cur, ziel); render(); return; }
+    if (!raf) raf = requestAnimationFrame(schritt);
+  };
+
+  const zeige = (i) => {
+    if (i === aktiv) return;
+    const warAus = cur.o < 0.04 && ziel.o === 0;
+    aktiv = i;
+    if (i < 0) ziel.o = 0;
+    else {
+      ziel.a = ANTEIL[i]; ziel.b = ANTEIL[i + 1]; ziel.o = 1;
+      // Aus dem Ruhezustand malt sich der Abschnitt von seinem Anfang her aus
+      if (warAus) { cur.a = ziel.a; cur.b = ziel.a; cur.o = 1; }
+    }
+    svg.classList.toggle('is-active', i >= 0);
+    chart.classList.toggle('is-active', i >= 0);
+    buttons.forEach((b, k) => b.classList.toggle('is-on', k === i));
+    marks.forEach((m, k) => { if (m) m.classList.toggle('is-on', i >= 0 && (k === i || k === i + 1)); });
+    anstossen();
+  };
+
+  /* --- Kilometer-Liste --- */
+  const festlegen = (i) => {
+    fest = i;
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === fest)));
+  };
+  buttons.forEach((b, i) => {
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = i; if (!scrub) zeige(i); } });
+    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hover = -1; if (!scrub) zeige(fest); } });
+    b.addEventListener('focus', () => { if (!scrub) zeige(i); });
+    b.addEventListener('blur', () => { if (!scrub) zeige(hover >= 0 ? hover : fest); });
+    b.addEventListener('click', () => {
+      festlegen(fest === i ? -1 : i);
+      zeige(fest >= 0 ? fest : (hover === i ? i : -1));
+    });
+  });
+
+  /* --- Scrubben über Profil und Karte --- */
+  const scrubKm = (k, sofort) => {
+    k = clamp(k, 0, RUNDE);
+    kmPos = k;
+    const neu = !scrub;
+    scrub = true;
+    ziel.f = kmZuAnteil(k);
+    if (neu || sofort) cur.f = ziel.f;
+    svg.classList.add('is-scrub');
+    chart.classList.add('is-scrub');
+    tip.textContent = `km ${fmtKm(k)} · ${fmtM(hoeheBei(k))}`;
+    chart.setAttribute('aria-valuenow', k.toFixed(1));
+    chart.setAttribute('aria-valuetext', `Kilometer ${fmtKm(k)}, ${fmtM(hoeheBei(k)).replace('m', 'Meter')} gegenüber dem Start`);
+    zeige(abschnitt(k));
+    anstossen();
+  };
+  const scrubEnde = () => {
+    if (!scrub) return;
+    scrub = false;
+    svg.classList.remove('is-scrub');
+    chart.classList.remove('is-scrub');
+    zeige(hover >= 0 ? hover : fest);
+  };
+
+  const kmAusProfil = (e) => {
+    const r = cs.getBoundingClientRect();
+    return Xinv(((e.clientX - r.left) / r.width) * VW);
+  };
+  chart.addEventListener('pointerdown', (e) => scrubKm(kmAusProfil(e)));
+  chart.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) scrubKm(kmAusProfil(e)); });
+  chart.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') scrubEnde(); });
+  chart.addEventListener('pointercancel', scrubEnde);
+  chart.addEventListener('blur', scrubEnde);
+  chart.addEventListener('keydown', (e) => {
+    const sprung = { ArrowRight: 0.1, ArrowUp: 0.1, ArrowLeft: -0.1, ArrowDown: -0.1, PageUp: 1, PageDown: -1 }[e.key];
+    if (sprung !== undefined) { e.preventDefault(); scrubKm((scrub ? kmPos : 0) + sprung); }
+    else if (e.key === 'Home') { e.preventDefault(); scrubKm(0); }
+    else if (e.key === 'End') { e.preventDefault(); scrubKm(RUNDE); }
+    else if (e.key === 'Escape') scrubEnde();
+  });
+
+  // Auf der Karte direkt über die Strecke fahren
+  const PROBEN = 700;
+  const proben = [];
+  for (let i = 0; i <= PROBEN; i++) { const p = base.getPointAtLength((i / PROBEN) * L); proben.push([p.x, p.y]); }
+  const kmAusKarte = (e) => {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return null;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    let best = 0, bestD = Infinity;
+    for (let i = 0; i <= PROBEN; i++) {
+      const dx = proben[i][0] - p.x, dy = proben[i][1] - p.y, d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return anteilZuKm(best / PROBEN);
+  };
+  hit.addEventListener('pointerdown', (e) => { const k = kmAusKarte(e); if (k !== null) scrubKm(k); });
+  hit.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) { const k = kmAusKarte(e); if (k !== null) scrubKm(k); } });
+  hit.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') scrubEnde(); });
+  hit.addEventListener('pointercancel', scrubEnde);
+
+  // Touch: Markierung bleibt nach dem Loslassen stehen, bis woanders getippt wird
+  document.addEventListener('pointerdown', (e) => {
+    if (scrub && !chart.contains(e.target) && e.target !== hit) scrubEnde();
+  });
+
+  render();
+
+  /* --- Strecke beim ersten Sichtbarwerden einzeichnen --- */
+  svg.style.setProperty('--len', L.toFixed(1));
+  if (!reducedMotion && 'IntersectionObserver' in window) {
+    svg.classList.add('is-pending');
+    const io = new IntersectionObserver((eintraege) => {
+      if (!eintraege[0].isIntersecting) return;
+      io.disconnect();
+      requestAnimationFrame(() => {
+        svg.classList.add('is-drawing');
+        svg.classList.remove('is-pending');
+        setTimeout(() => svg.classList.remove('is-drawing'), 3400);
+      });
+    }, { threshold: 0.35 });
+    io.observe(svg);
+  }
+})();
+
 /* ---------- Anmeldung ---------- */
 (function anmeldung() {
   const form = $('#anmeldeformular');
