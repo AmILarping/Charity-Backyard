@@ -199,7 +199,7 @@ const euro = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency
   const ANTEIL = [0, 0.1347, 0.28, 0.4282, 0.5788, 0.7306, 0.8768, 1];
   const KM = [0, 1, 2, 3, 4, 5, 6, 6.7];
   const RUNDE = KM[KM.length - 1];
-  const buttons = [...document.querySelectorAll('#splits .split')];
+  const buttons = [...document.querySelectorAll('#splits .kmsplit')];
   const HM = buttons.map((b) => Number(b.dataset.hm));
   const HOEHE = HM.reduce((acc, v) => { acc.push(acc[acc.length - 1] + v); return acc; }, [0]);
 
