@@ -13,8 +13,10 @@ const CONFIG = {
   // Davor zeigt die Seite die Erinnerung per E-Mail statt des Anmeldeformulars.
   ANMELDESTART: Date.UTC(2027, 0, 31, 23, 0, 0),
 
-  // Start: 22.05.2027, 8:00 Uhr deutscher Zeit (Sommerzeit, UTC+2)
-  START: Date.UTC(2027, 4, 22, 6, 0, 0)
+  // Countdown-Ziel: Lauftag 22.05.2027, 0:00 Uhr deutscher Zeit (Sommerzeit, UTC+2).
+  // Die Startuhrzeit steht noch nicht fest. Sobald sie klar ist, hier eintragen (z. B. 10:00 Uhr = Date.UTC(2027, 4, 22, 8, 0, 0))
+  // und den Hinweis unter dem Countdown in index.html anpassen.
+  START: Date.UTC(2027, 4, 21, 22, 0, 0)
 };
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -84,7 +86,7 @@ const euro = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency
     el.min.textContent = pad(Math.floor((rest % 3600) / 60));
     el.sek.textContent = pad(rest % 60);
     if (rest === 0) {
-      el.hinweis.textContent = 'Das Rennen läuft!';
+      el.hinweis.textContent = 'Heute ist Lauftag!';
       clearInterval(timer);
     }
   };
