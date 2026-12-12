@@ -304,9 +304,18 @@ mark.todo { background: #FFE27A; color: #151515; padding: 0.05em 0.35em; border-
 .slideshow__dot { position: relative; width: 28px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .slideshow__dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #9EA29A; transition: transform 0.2s var(--ease), background-color 0.2s var(--ease); }
 .slideshow__dot[aria-current="true"]::before { background: var(--accent); transform: scale(1.3); }
-.charity-band { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 16px 40px; align-items: center; margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 3.2vw, 40px); border: 2px solid var(--ink); border-radius: var(--radius-lg); background: var(--white); }
+.charity-band { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 16px 40px; align-items: start; margin-top: clamp(40px, 5vw, 64px); padding: clamp(24px, 3.2vw, 40px); border: 2px solid var(--ink); border-radius: var(--radius-lg); background: var(--white); }
 .charity-band h3 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.1; letter-spacing: -0.015em; margin-top: 6px; }
 .charity-band > p { color: var(--ink-soft); font-size: 18px; }
+.charity-band__body { display: flex; flex-direction: column; gap: 14px; color: var(--ink-soft); font-size: 18px; }
+.charity-band__body strong { color: var(--ink); }
+.charity-band__body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.charity-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: 6px; border-top: 2px solid var(--ink); }
+.charity-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+.charity-stats dt { color: var(--muted); font-size: 14px; line-height: 1.3; }
+.charity-stats dd { font-family: var(--font-mono); font-weight: 800; font-size: clamp(26px, 3vw, 36px); line-height: 1; color: var(--accent); }
+.charity-band__note { font-size: 13px; color: var(--muted); margin-top: -6px; }
+@media (max-width: 520px) { .charity-stats { grid-template-columns: minmax(0, 1fr); } .charity-stats div { flex-direction: row-reverse; justify-content: space-between; align-items: baseline; } }
 
 /* Sponsoren */
 .sponsors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
